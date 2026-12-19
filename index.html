@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Recycle Protocol: Help Roboldo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#071a1d">
+  <meta name="description" content="First-person recycling adventure / Aventura de reciclagem em primeira pessoa">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body data-screen="title">
+  <canvas id="view"></canvas>
+  <div id="flash"></div>
+
+  <!-- Touch layer: left = stick, right = look -->
+  <div id="touch">
+    <div id="stick"><div id="knob"></div></div>
+  </div>
+
+  <div id="hud">
+    <div class="panel" id="mission">
+      <div class="row"><b id="act-no"></b><span id="act-name"></span></div>
+      <div class="row big"><span data-t="sorted"></span><b id="sorted"></b></div>
+      <div id="shield" role="img"></div>
+    </div>
+    <div class="panel" id="recovery">
+      <div class="row"><span data-t="recovery"></span><b id="recovery-pct"></b></div>
+      <div class="bar"><i id="recovery-bar"></i></div>
+    </div>
+    <div id="corner">
+      <div class="panel" id="scorebox">
+        <div class="row"><span data-t="score"></span><b id="score"></b></div>
+        <div class="row" id="combo"></div>
+      </div>
+      <div id="tools">
+        <button id="btn-pause" class="tool" data-a="cPause"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <button id="btn-mute" class="tool" data-a="aMute"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/><path class="waves" d="M15 9a4 4 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11"/><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+        <button id="btn-touch" class="tool" data-a="aTouch"><svg viewBox="0 0 24 24"><circle cx="8" cy="13" r="5.500" class="line"/><circle cx="8" cy="13" r="2"/><circle cx="18.500" cy="9" r="2.500"/><circle cx="18.500" cy="17" r="2.500"/></svg></button>
+      </div>
+    </div>
+    <div id="reticle"><i></i></div>
+    <div id="scan"><b id="scan-name"></b><span id="scan-mat"></span><small id="scan-hint"></small></div>
+    <div id="bubble"></div>
+    <div id="toast" role="status"></div>
+    <button id="btn-pulse" class="pad"><svg class="cd" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle id="cd-ring" cx="50" cy="50" r="46" pathLength="100"/></svg><span data-t="pulse"></span></button>
+    <button id="btn-action" class="pad"><span id="action-label"></span></button>
+  </div>
+
+  <section class="screen" id="title">
+    <div class="title-copy">
+      <h1>RECYCLE PROTOCOL<span data-t="subtitle"></span></h1>
+      <p class="tag" data-t="tagline"></p>
+      <div class="swatches"><i style="--c:#1f6bff">PAPEL<br>PAPER</i><i style="--c:#e5202b">PLÁSTICO<br>PLASTIC</i><i style="--c:#12a64a">VIDRO<br>GLASS</i><i style="--c:#f5c400;color:#241e00">METAL<br>METAL</i></div>
+      <div class="actions">
+        <button class="cta" id="btn-play" data-t="play"></button>
+        <button class="ghost" id="btn-controls" data-t="controls"></button>
+        <button class="ghost" id="btn-lang"></button>
+      </div>
+    </div>
+    <img id="title-art" src="./assets/robo/triste.png" alt="Roboldo">
+  </section>
+
+  <section class="screen card-screen" id="guide">
+    <div class="card">
+      <h2 data-t="controls"></h2>
+      <div id="guide-table"></div>
+      <div class="actions"><button class="cta" id="btn-back" data-t="back"></button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="dialog">
+    <div class="dialog-box">
+      <div class="portrait"><canvas id="p-bot"></canvas>
+        <svg id="p-lia" viewBox="0 0 200 200">
+          <path d="M30 200c2-38 30-52 70-52s68 14 70 52z" fill="#0f9d62"/><path d="M78 148l22 26 22-26v-16H78z" fill="#a8683f"/><path d="M78 150l22 30-12 20H62zM122 150l-22 30 12 20h26z" fill="#2f5579"/>
+          <path d="M40 186l16-30M160 186l-16-30" stroke="#c8ff3d" stroke-width="7"/>
+          <g fill="#2a1a16"><circle cx="54" cy="84" r="25"/><circle cx="146" cy="84" r="25"/><circle cx="50" cy="114" r="20"/><circle cx="150" cy="114" r="20"/><circle cx="72" cy="50" r="28"/><circle cx="128" cy="50" r="28"/><circle cx="100" cy="40" r="27"/></g>
+          <path d="M60 88c0-26 18-38 40-38s40 12 40 38c0 32-18 56-40 56S60 120 60 88z" fill="#b97a4e"/>
+          <path d="M58 72c16-14 30-10 42-18 14 10 28 4 42 18-2-24-18-34-42-34S60 48 58 72z" fill="#2a1a16"/>
+          <rect x="54" y="42" width="92" height="27" rx="13" fill="#c8ff3d"/><rect x="60" y="46" width="38" height="19" rx="9" fill="#aef1ff"/><rect x="102" y="46" width="38" height="19" rx="9" fill="#aef1ff"/><path d="M66 60l10-11M108 60l10-11" stroke="#fff" stroke-width="4"/>
+          <g fill="#fff"><ellipse cx="83" cy="96" rx="9" ry="8"/><ellipse cx="117" cy="96" rx="9" ry="8"/></g><circle cx="84" cy="97" r="5" fill="#2a1a16"/><circle cx="116" cy="97" r="5" fill="#2a1a16"/>
+          <path d="M72 84q11-7 21-1M128 84q-11-7-21-1M86 121q14 11 28 0" fill="none" stroke="#2a1a16" stroke-width="4" stroke-linecap="round"/><path d="M99 99l-4 11h7" fill="none" stroke="#8d5632" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="speech">
+        <div class="who"><b id="d-who"></b><span id="d-act"></span></div>
+        <p id="d-text"></p>
+        <div class="actions"><button class="ghost" id="btn-skip" data-t="skip"></button><button class="cta" id="btn-next" data-t="next"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen card-screen" id="pause">
+    <div class="card">
+      <h2 data-t="paused"></h2>
+      <div class="actions col">
+        <button class="cta" id="btn-resume" data-t="resume"></button>
+        <button class="ghost" id="btn-restart" data-t="restartAct"></button>
+        <button class="ghost" id="btn-menu" data-t="menu"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen card-screen" id="result">
+    <div class="card wide">
+      <canvas id="p-result"></canvas>
+      <div>
+        <h2 id="r-title"></h2>
+        <p id="r-text"></p>
+        <div id="r-stats"></div>
+        <div class="actions"><button class="cta" id="btn-again"></button><button class="ghost" id="btn-menu2" data-t="menu"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="rotate" data-t="rotate"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
